@@ -10,24 +10,24 @@ O projeto foi desenvolvido como desafio prático de Design Patterns com Java, ap
 
 ## Status do projeto
 
-- Java 21 + Spring Boot 3.3 + Maven
-- `mvn clean compile` executado com sucesso em ambiente local
-- `mvn test` executado com sucesso (15 testes, 0 falhas) em ambiente local, antes da rodada de correções descrita abaixo
-- Aplicação sobe normalmente com Tomcat embarcado na porta 8080, com H2 e JPA inicializando sem erros
-- Após uma revisão de código, os pontos abaixo foram corrigidos e novos testes foram adicionados (ver [Histórico de revisão](#histórico-de-revisão))
-- **Importante:** o ambiente em que este README foi escrito não tem acesso ao Maven Central, então as correções desta rodada não puderam ser recompiladas/re-testadas automaticamente aqui. Rode `mvn clean verify` localmente antes de publicar, para confirmar que tudo continua verde após as mudanças.
+* Java 21 + Spring Boot 3.3 + Maven
+* `mvn clean compile` executado com sucesso em ambiente local
+* `mvn test` executado com sucesso (15 testes, 0 falhas) em ambiente local, antes da rodada de correções descrita abaixo
+* Aplicação sobe normalmente com Tomcat embarcado na porta 8080, com H2 e JPA inicializando sem erros
+* Após uma revisão de código, os pontos abaixo foram corrigidos e novos testes foram adicionados (ver [Histórico de revisão](#histórico-de-revisão))
+* **Importante:** o ambiente em que este README foi escrito não tem acesso ao Maven Central, então as correções desta rodada não puderam ser recompiladas/re-testadas automaticamente aqui. Rode `mvn clean verify` localmente antes de publicar, para confirmar que tudo continua verde após as mudanças.
 
 ## Tecnologias
 
-- Java 21
-- Spring Boot 3.3
-- Spring Web
-- Spring Data JPA
-- Hibernate
-- H2 Database (em memória)
-- Bean Validation
-- Maven
-- JUnit 5 / Mockito
+* Java 21
+* Spring Boot 3.3
+* Spring Web
+* Spring Data JPA
+* Hibernate
+* H2 Database (em memória)
+* Bean Validation
+* Maven
+* JUnit 5 / Mockito
 
 ## Design Patterns
 
@@ -38,9 +38,10 @@ O projeto foi desenvolvido como desafio prático de Design Patterns com Java, ap
 **Por que foi utilizado:** o cálculo de desconto de um pedido pode variar (sem desconto, desconto percentual, desconto para pedidos grandes). Em vez de um bloco `if/else` na lógica do pedido, cada regra vira uma classe própria.
 
 **Onde está no projeto:**
-- `patterns/strategy/DiscountStrategy.java` — interface do contrato.
-- `patterns/strategy/NoDiscountStrategy.java`, `PercentageDiscountStrategy.java`, `LargeOrderDiscountStrategy.java` — implementações concretas, cada uma um `@Component` gerenciado pelo Spring.
-- `patterns/strategy/DiscountStrategySelector.java` — recebe todas as estratégias via injeção de dependência (`List<DiscountStrategy>`) e seleciona a estratégia correta em tempo de execução, seja pelo tipo informado na requisição, seja automaticamente pelo valor do pedido.
+
+* `patterns/strategy/DiscountStrategy.java` — interface do contrato.
+* `patterns/strategy/NoDiscountStrategy.java`, `PercentageDiscountStrategy.java`, `LargeOrderDiscountStrategy.java` — implementações concretas, cada uma um `@Component` gerenciado pelo Spring.
+* `patterns/strategy/DiscountStrategySelector.java` — recebe todas as estratégias via injeção de dependência (`List<DiscountStrategy>`) e seleciona a estratégia correta em tempo de execução, seja pelo tipo informado na requisição, seja automaticamente pelo valor do pedido.
 
 ### Facade
 
@@ -49,7 +50,8 @@ O projeto foi desenvolvido como desafio prático de Design Patterns com Java, ap
 **Por que foi utilizado:** criar e finalizar um pedido envolve várias etapas (validar cliente, validar produtos, montar itens, calcular total, aplicar desconto, persistir, dar baixa em estoque). O Controller não deveria conhecer todos esses passos.
 
 **Onde está no projeto:**
-- `patterns/facade/OrderFacade.java` — coordena `CustomerService`, `OrderService`, a cadeia de validação (Chain of Responsibility) e o `DiscountStrategySelector` (Strategy). O `OrderController` chama apenas `orderFacade.createOrder(...)` e `orderFacade.finalizeOrder(...)`.
+
+* `patterns/facade/OrderFacade.java` — coordena `CustomerService`, `OrderService`, a cadeia de validação (Chain of Responsibility) e o `DiscountStrategySelector` (Strategy). O `OrderController` chama apenas `orderFacade.createOrder(...)` e `orderFacade.finalizeOrder(...)`.
 
 ### Singleton
 
@@ -68,13 +70,14 @@ O projeto foi desenvolvido como desafio prático de Design Patterns com Java, ap
 **Por que foi utilizado:** validar um pedido exige checar várias regras independentes (cliente existe, itens são válidos, produtos existem e têm estoque, valor mínimo é atingido). Isolar cada regra em um handler evita um método gigante cheio de `if`.
 
 **Onde está no projeto:**
-- `patterns/chain/OrderValidationHandler.java` — classe abstrata base.
-- `CustomerExistsValidator` → `OrderItemsValidator` → `ProductsAvailableValidator` → `MinimumOrderValueValidator` — cada um verifica uma regra e repassa para o próximo, ou lança exceção interrompendo a cadeia.
-- `OrderValidationChainBuilder.java` — monta a cadeia uma única vez (`@PostConstruct`) e expõe o primeiro elo para a `OrderFacade`.
+
+* `patterns/chain/OrderValidationHandler.java` — classe abstrata base.
+* `CustomerExistsValidator` → `OrderItemsValidator` → `ProductsAvailableValidator` → `MinimumOrderValueValidator` — cada um verifica uma regra e repassa para o próximo, ou lança exceção interrompendo a cadeia.
+* `OrderValidationChainBuilder.java` — monta a cadeia uma única vez (`@PostConstruct`) e expõe o primeiro elo para a `OrderFacade`.
 
 ## Arquitetura
 
-```
+```text
 orderflow-api/
 ├── pom.xml
 ├── README.md
@@ -105,7 +108,7 @@ orderflow-api/
 
 ## Fluxo de criação de pedido (Design Patterns na prática)
 
-```
+```text
 POST /api/orders
         ↓
 OrderController
@@ -141,31 +144,34 @@ A aplicação sobe por padrão em `http://localhost:8080`. O console do H2 fica 
 ## Endpoints
 
 ### Clientes
-| Método | Rota | Descrição |
-|---|---|---|
-| POST | `/api/customers` | Cria um cliente |
-| GET | `/api/customers` | Lista todos os clientes |
-| GET | `/api/customers/{id}` | Busca cliente por id |
-| PUT | `/api/customers/{id}` | Atualiza um cliente |
-| DELETE | `/api/customers/{id}` | Remove um cliente |
+
+| Método | Rota                  | Descrição               |
+| ------ | --------------------- | ----------------------- |
+| POST   | `/api/customers`      | Cria um cliente         |
+| GET    | `/api/customers`      | Lista todos os clientes |
+| GET    | `/api/customers/{id}` | Busca cliente por id    |
+| PUT    | `/api/customers/{id}` | Atualiza um cliente     |
+| DELETE | `/api/customers/{id}` | Remove um cliente       |
 
 ### Produtos
-| Método | Rota | Descrição |
-|---|---|---|
-| POST | `/api/products` | Cria um produto |
-| GET | `/api/products` | Lista todos os produtos |
-| GET | `/api/products/{id}` | Busca produto por id |
-| PUT | `/api/products/{id}` | Atualiza um produto |
-| DELETE | `/api/products/{id}` | Remove um produto |
+
+| Método | Rota                 | Descrição               |
+| ------ | -------------------- | ----------------------- |
+| POST   | `/api/products`      | Cria um produto         |
+| GET    | `/api/products`      | Lista todos os produtos |
+| GET    | `/api/products/{id}` | Busca produto por id    |
+| PUT    | `/api/products/{id}` | Atualiza um produto     |
+| DELETE | `/api/products/{id}` | Remove um produto       |
 
 ### Pedidos
-| Método | Rota | Descrição |
-|---|---|---|
-| POST | `/api/orders` | Cria um pedido (via OrderFacade) |
-| GET | `/api/orders` | Lista todos os pedidos |
-| GET | `/api/orders/{id}` | Busca pedido por id |
-| PUT | `/api/orders/{id}/status` | Atualiza o status do pedido |
-| POST | `/api/orders/{id}/finalize` | Finaliza o pedido e dá baixa no estoque |
+
+| Método | Rota                        | Descrição                               |
+| ------ | --------------------------- | --------------------------------------- |
+| POST   | `/api/orders`               | Cria um pedido (via OrderFacade)        |
+| GET    | `/api/orders`               | Lista todos os pedidos                  |
+| GET    | `/api/orders/{id}`          | Busca pedido por id                     |
+| PUT    | `/api/orders/{id}/status`   | Atualiza o status do pedido             |
+| POST   | `/api/orders/{id}/finalize` | Finaliza o pedido e dá baixa no estoque |
 
 ## Exemplos
 
@@ -268,36 +274,40 @@ mvn test
 Testes criados:
 
 **Strategy** (`DiscountStrategyTest`)
-- desconto zero (`NoDiscountStrategy`);
-- desconto percentual de 5% (`PercentageDiscountStrategy`);
-- desconto de 10% para pedido grande (`LargeOrderDiscountStrategy`);
-- fronteiras do `DiscountStrategySelector`: R$ 99,99 → `NONE`, R$ 100,00 → `PERCENTAGE`, R$ 500,00 → `PERCENTAGE`, R$ 500,01 → `LARGE_ORDER`;
-- `discountType` desconhecido (ex.: `"BANANA"`) é rejeitado com `BusinessException`.
+
+* desconto zero (`NoDiscountStrategy`);
+* desconto percentual de 5% (`PercentageDiscountStrategy`);
+* desconto de 10% para pedido grande (`LargeOrderDiscountStrategy`);
+* fronteiras do `DiscountStrategySelector`: R$ 99,99 → `NONE`, R$ 100,00 → `PERCENTAGE`, R$ 500,00 → `PERCENTAGE`, R$ 500,01 → `LARGE_ORDER`;
+* `discountType` desconhecido (ex.: `"BANANA"`) é rejeitado com `BusinessException`.
 
 **Chain of Responsibility** (`OrderValidationChainTest`)
-- pedido válido passa por toda a cadeia sem exceção;
-- cliente inexistente interrompe a cadeia (`ResourceNotFoundException`);
-- produto inexistente interrompe a cadeia (`ResourceNotFoundException`);
-- quantidade inválida interrompe a cadeia (`BusinessException`);
-- estoque insuficiente interrompe a cadeia (`BusinessException`);
-- produto inativo interrompe a cadeia (`BusinessException`);
-- valor total abaixo do mínimo (vindo do Singleton `ApplicationConfiguration`) interrompe a cadeia (`BusinessException`).
+
+* pedido válido passa por toda a cadeia sem exceção;
+* cliente inexistente interrompe a cadeia (`ResourceNotFoundException`);
+* produto inexistente interrompe a cadeia (`ResourceNotFoundException`);
+* quantidade inválida interrompe a cadeia (`BusinessException`);
+* estoque insuficiente interrompe a cadeia (`BusinessException`);
+* produto inativo interrompe a cadeia (`BusinessException`);
+* valor total abaixo do mínimo (vindo do Singleton `ApplicationConfiguration`) interrompe a cadeia (`BusinessException`).
 
 **Facade** (`OrderFacadeTest`, teste de integração com Spring/H2)
-- criação de pedido e cálculo correto do total;
-- aplicação automática do desconto para pedido grande;
-- finalização do pedido com baixa de estoque.
+
+* criação de pedido e cálculo correto do total;
+* aplicação automática do desconto para pedido grande;
+* finalização do pedido com baixa de estoque.
 
 **Controllers** (`OrderFlowControllerTest`, teste de integração com MockMvc)
-- criação e listagem de clientes;
-- rejeição de cliente com e-mail inválido;
-- criação de produto;
-- rejeição de produto com preço negativo ou estoque negativo;
-- retorno 404 para pedido, cliente e produto inexistentes;
-- rejeição de e-mail duplicado na criação e na atualização de cliente;
-- permissão de atualização de cliente mantendo o próprio e-mail;
-- fluxo HTTP completo de pedido: `POST /api/orders` → `POST /api/orders/{id}/finalize` (com verificação de baixa de estoque) e `PUT /api/orders/{id}/status`;
-- rejeição de pedido com estoque insuficiente, `discountType` inválido ou cliente inexistente via HTTP.
+
+* criação e listagem de clientes;
+* rejeição de cliente com e-mail inválido;
+* criação de produto;
+* rejeição de produto com preço negativo ou estoque negativo;
+* retorno 404 para pedido, cliente e produto inexistentes;
+* rejeição de e-mail duplicado na criação e na atualização de cliente;
+* permissão de atualização de cliente mantendo o próprio e-mail;
+* fluxo HTTP completo de pedido: `POST /api/orders` → `POST /api/orders/{id}/finalize` (com verificação de baixa de estoque) e `PUT /api/orders/{id}/status`;
+* rejeição de pedido com estoque insuficiente, `discountType` inválido ou cliente inexistente via HTTP.
 
 ## Objetivo acadêmico
 
@@ -316,8 +326,12 @@ Após a primeira versão do projeto (build validado localmente: `mvn clean compi
 
 ## Limitações conhecidas
 
-- **Consulta duplicada de produto:** durante a criação de um pedido, `ProductsAvailableValidator` e `OrderService.buildOrder` consultam o mesmo produto separadamente. Não é um problema para o volume deste desafio, mas em uma aplicação maior valeria a pena carregar os produtos uma única vez e reaproveitar o resultado.
-- **Condição de corrida no estoque:** a verificação de estoque disponível (na validação) e a baixa efetiva de estoque (na finalização) não são atômicas entre si nem usam lock otimista/pessimista. Em cenários de alta concorrência, dois pedidos simultâneos poderiam, em teoria, "passar" na validação antes de qualquer um dar baixa no estoque. Para produção, seria necessário controle transacional mais rígido (ex.: lock otimista com `@Version` na entidade `Product`, ou atualização condicional de estoque). Fora de escopo para este desafio acadêmico.
-- **Sem máquina de estados para `OrderStatus`:** o endpoint `PUT /api/orders/{id}/status` impede alterações em pedidos `COMPLETED`/`CANCELLED`, mas não restringe todas as transições intermediárias (ex.: ir de `CREATED` direto para `COMPLETED` manualmente, sem passar por `CONFIRMED`). Uma melhoria futura seria formalizar as transições válidas.
-- **Banco de dados H2 em memória:** os dados são perdidos a cada reinício da aplicação. Para produção, seria necessário configurar um banco persistente (PostgreSQL/MySQL) e ajustar `application.properties`.
-- **Build desta rodada de correções não re-verificado neste ambiente:** as correções listadas em "Histórico de revisão" foram implementadas em um ambiente sem acesso ao Maven Central, então não puderam ser recompiladas/re-testadas automaticamente aqui. Recomenda-se rodar `mvn clean verify` localmente antes de publicar, para confirmar que os 15 testes originais continuam passando e que os novos testes também passam.
+* **Consulta duplicada de produto:** durante a criação de um pedido, `ProductsAvailableValidator` e `OrderService.buildOrder` consultam o mesmo produto separadamente. Não é um problema para o volume deste desafio, mas em uma aplicação maior valeria a pena carregar os produtos uma única vez e reaproveitar o resultado.
+
+* **Condição de corrida no estoque:** a verificação de estoque disponível (na validação) e a baixa efetiva de estoque (na finalização) não são atômicas entre si nem usam lock otimista/pessimista. Em cenários de alta concorrência, dois pedidos simultâneos poderiam, em teoria, "passar" na validação antes de qualquer um dar baixa no estoque. Para produção, seria necessário controle transacional mais rígido (ex.: lock otimista com `@Version` na entidade `Product`, ou atualização condicional de estoque). Fora de escopo para este desafio acadêmico.
+
+* **Sem máquina de estados para `OrderStatus`:** o endpoint `PUT /api/orders/{id}/status` impede alterações em pedidos `COMPLETED`/`CANCELLED`, mas não restringe todas as transições intermediárias (ex.: ir de `CREATED` direto para `COMPLETED` manualmente, sem passar por `CONFIRMED`). Uma melhoria futura seria formalizar as transições válidas.
+
+* **Banco de dados H2 em memória:** os dados são perdidos a cada reinício da aplicação. Para produção, seria necessário configurar um banco persistente (PostgreSQL/MySQL) e ajustar `application.properties`.
+
+* **Build desta rodada de correções não re-verificado neste ambiente:** as correções listadas em "Histórico de revisão" foram implementadas em um ambiente sem acesso ao Maven Central, então não puderam ser recompiladas/re-testadas automaticamente aqui. Recomenda-se rodar `mvn clean verify` localmente antes de publicar, para confirmar que os 15 testes originais continuam passando e que os novos testes também passam.
